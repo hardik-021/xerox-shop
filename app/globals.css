@@ -1,0 +1,356 @@
+/*
+ * Tailwind CSS v4 — all configuration lives here, not in tailwind.config.js.
+ * The @theme block defines design tokens as CSS custom properties that
+ * Tailwind's utility classes are generated from.
+ */
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Fonts — declared in layout.js via next/font/google, then referenced */
+/* here so Tailwind utility classes can use them.                      */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-body: var(--font-hind-vadodara), system-ui, sans-serif;
+  --font-display: var(--font-shrikhand), serif;
+
+  /* ---------------------------------------------------------------- */
+  /* Palette — from Design.md                                         */
+  /* ---------------------------------------------------------------- */
+  --color-desk: #E9EAEC;
+  --color-sheet: #FFFFFF;
+  --color-toner: #000000;
+  --color-muted: #55575C;
+  --color-riso-blue: #0078BF;
+  --color-riso-pink: #FF48B0;
+  --color-riso-yellow: #FFE800;
+  --color-riso-green: #00A95C;
+  --color-error: #C0112B;
+
+  /* ---------------------------------------------------------------- */
+  /* Type scale — from Design.md (px values, Tailwind converts to rem) */
+  /* ---------------------------------------------------------------- */
+  --font-size-14: 0.875rem;
+  --font-size-16: 1rem;
+  --font-size-18: 1.125rem;
+  --font-size-24: 1.5rem;
+  --font-size-32: 2rem;
+  --font-size-44: 2.75rem;
+
+  /* ---------------------------------------------------------------- */
+  /* Border radius — from Design.md                                   */
+  /* ---------------------------------------------------------------- */
+  --radius-sheet: 0px;        /* panels, tables, bills: square corners */
+  --radius-btn: 6px;          /* buttons and inputs */
+  --radius-chip: 9999px;      /* filter chips: fully round */
+  --radius-stamp: 4px;        /* stamps */
+
+  /* ---------------------------------------------------------------- */
+  /* Motion tokens — from Design.md                                   */
+  /* Actual animations are added in Phase 5M. Only the tokens live    */
+  /* here now so components can reference them consistently.          */
+  /* ---------------------------------------------------------------- */
+  --t-fast: 120ms;
+  --t-base: 220ms;
+  --t-print: 900ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-thunk: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base resets and defaults                                            */
+/* ------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Gujarati text needs 1.7, English 1.5. Set a sensible default;    */
+  /* components override per-block when lang changes.                  */
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  font-feature-settings: "tnum" 1; /* tabular figures where supported */
+}
+
+body {
+  background-color: var(--color-desk);
+  color: var(--color-toner);
+  font-family: var(--font-body);
+  font-size: 1rem; /* 16px */
+  margin: 0;
+  min-height: 100dvh;
+}
+
+/* Very faint paper grain on the desk only (3-4%) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  z-index: 0;
+}
+
+/* Sheets: panels, forms, tables. Square corners, 2px black outline.  */
+.sheet {
+  background-color: var(--color-sheet);
+  outline: 2px solid var(--color-toner);
+  border-radius: var(--radius-sheet);
+}
+
+/* Primary button hard shadow — only on the primary button and slip.  */
+.hard-shadow {
+  box-shadow: 4px 4px 0 var(--color-toner);
+}
+
+/* ------------------------------------------------------------------ */
+/* Focus ring — 3px Riso Blue, 2px offset                             */
+/* ------------------------------------------------------------------ */
+:focus-visible {
+  outline: 3px solid var(--color-riso-blue);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Line height helpers for Gujarati vs English                        */
+/* ------------------------------------------------------------------ */
+[lang="gu"],
+.lang-gu {
+  line-height: 1.7;
+}
+[lang="en"],
+.lang-en {
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced-motion support                                              */
+/* System: prefers-reduced-motion                                      */
+/* Owner switch: sets data-reduced-motion="true" on <html>            */
+/* Both are respected. Actual animation rules added in Phase 5M.      */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Stamp shape                                                         */
+/* ------------------------------------------------------------------ */
+.stamp {
+  border-radius: var(--radius-stamp);
+  border: 3px solid var(--color-toner);
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: inline-block;
+  padding: 2px 10px;
+}
+
+/* Tilt variations applied inline or via utility — see Design.md */
+.stamp--pending  { background: var(--color-riso-yellow); color: var(--color-toner); }
+.stamp--paid     { background: var(--color-riso-green);  color: var(--color-toner); }
+.stamp--unpaid   { background: var(--color-riso-pink);   color: var(--color-toner); }
+.stamp--verify   { background: var(--color-riso-yellow); color: var(--color-toner); }
+.stamp--cash     { background: var(--color-sheet);       color: var(--color-toner); }
+
+/* ------------------------------------------------------------------ */
+/* Status colors (fixed per Design.md)                                 */
+/* ------------------------------------------------------------------ */
+.status-pending     { background: var(--color-riso-yellow); color: var(--color-toner); }
+.status-in-progress { background: var(--color-riso-blue);   color: #fff; }
+.status-ready       { background: var(--color-riso-green);  color: var(--color-toner); }
+.status-collected   { background: var(--color-toner);       color: #fff; }
+
+/* ------------------------------------------------------------------ */
+/* Phase 5M: Motion Moments (Transform and Opacity only)              */
+/* ------------------------------------------------------------------ */
+
+/* Tactile toggles & buttons (Moment 4) */
+.tactile {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.tactile:active:not(:disabled) {
+  transform: translate(2px, 2px);
+}
+
+/* Paper Feed drop (Moment 2) */
+@keyframes paperFeedDrop {
+  0% {
+    transform: translate(-50%, -40px) scale(0.96);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(-50%, 4px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+}
+.animate-paper-drop {
+  animation: paperFeedDrop 500ms var(--ease-out) forwards;
+}
+
+/* Slip printer line feed slide-out (Moment 6, Moment 11) */
+@keyframes slipPrinterFeed {
+  0% {
+    transform: translateY(-80px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-slip-print {
+  animation: slipPrinterFeed 900ms steps(8, end) forwards;
+}
+
+/* Stamp thunk overshoot landing (Moment 6, Moment 11) */
+@keyframes stampThunkLand {
+  0% {
+    transform: scale(1.6) rotate(-7deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(0.95) rotate(-7deg);
+    opacity: 1;
+  }
+  85% {
+    transform: scale(1.05) rotate(-7deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-7deg);
+    opacity: 1;
+  }
+}
+.animate-stamp-thunk {
+  animation: stampThunkLand 220ms var(--ease-thunk) forwards;
+}
+
+/* 40ms Slip shake on stamp impact */
+@keyframes slipShake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(1px, -1px); }
+  50% { transform: translate(-1px, 1px); }
+  75% { transform: translate(1px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+.animate-slip-shake {
+  animation: slipShake 40ms linear forwards;
+}
+
+/* Ink fill left-to-right (Moment 7) */
+@keyframes inkFillLeftToRight {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+.animate-ink-fill {
+  transform-origin: left center;
+  animation: inkFillLeftToRight 300ms var(--ease-out) forwards;
+}
+
+/* Price slip line item print-in (Moment 5) */
+@keyframes linePrintIn {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-line-print {
+  animation: linePrintIn 150ms steps(8, end) forwards;
+}
+
+/* Price total yellow flash (Moment 5) */
+@keyframes yellowTotalFlash {
+  0% {
+    background-color: var(--color-riso-yellow);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.animate-yellow-flash {
+  animation: yellowTotalFlash 400ms ease-out forwards;
+}
+
+/* Photo sheet pop-in for +4 boxes (Moment 10) */
+@keyframes photoBoxPopIn {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.animate-photo-box {
+  animation: photoBoxPopIn 180ms var(--ease-out) forwards;
+}
+
+/* Marching border on desktop drag-over (Moment 8) */
+@keyframes marchingBorder {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 24;
+  }
+}
+.animate-marching-dash {
+  stroke-dasharray: 6 6;
+  animation: marchingBorder 1s linear infinite;
+}
+
+/* Owner row drops in with yellow highlight fading over 2 seconds (Phase 6) */
+@keyframes yellowFadeOut {
+  0% {
+    background-color: var(--color-riso-yellow);
+    transform: translateY(-8px);
+    opacity: 0.8;
+  }
+  15% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    background-color: var(--color-sheet);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-yellow-fade {
+  animation: yellowFadeOut 2000ms ease-out forwards;
+}
+

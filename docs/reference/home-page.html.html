@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="gu" data-lang="both">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062c5c">
+  <title>ચામુંડા કોમ્પ્યુટર | Chamunda Computer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: {
+      brandBlue:'#0b4f9f', brandDark:'#062c5c', brandYellow:'#ffd200',
+      brandCyan:'#00aeef', brandMagenta:'#e6007e'
+    }, fontFamily: {
+      gu:['"Noto Sans Gujarati"','sans-serif'],
+      en:['"Plus Jakarta Sans"','sans-serif']
+    }}}};
+  </script>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { font-family:"Noto Sans Gujarati","Plus Jakarta Sans",sans-serif; }
+    .font-en { font-family:"Plus Jakarta Sans","Noto Sans Gujarati",sans-serif; }
+    html[data-lang="gu"] .lang-en { display:none!important; }
+    html[data-lang="en"] .lang-gu { display:none!important; }
+    .gu { line-height:1.7; }
+    .en { line-height:1.5; }
+    :focus-visible { outline:3px solid #0b4f9f; outline-offset:2px; }
+    .sheet { background:#fff; border:2px solid #062c5c; border-radius:14px; box-shadow:0 2px 5px rgba(6,44,92,.06); }
+    .btn { min-height:46px; border:2px solid #062c5c; border-radius:12px; padding:.7rem 1rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:.5rem; transition:background-color .15s,transform .15s; }
+    .btn:active { transform:scale(.98); }
+    .btn-blue { background:#0b4f9f; color:white; }
+    .btn-yellow { background:#ffd200; color:#062c5c; }
+    .btn-green { background:#059669; color:white; border-color:#047857; }
+    .ink-strip { display:grid; grid-template-columns:repeat(4,1fr); height:7px; }
+    .ink-strip span:nth-child(1){background:#00aeef}.ink-strip span:nth-child(2){background:#e6007e}
+    .ink-strip span:nth-child(3){background:#ffd200}.ink-strip span:nth-child(4){background:#111827}
+    .status-dot { width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block; }
+    .status-dot.open { animation:pulse 2s infinite; }
+    @keyframes pulse { 50% { box-shadow:0 0 0 5px rgba(52,211,153,.16); } }
+    .hero { background:linear-gradient(125deg,#0b4f9f,#094287 55%,#062c5c); }
+    .service-link { min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
+    .service-link:hover { background:#f0f8ff; }
+    .input { width:100%; min-height:46px; padding:.65rem .8rem; border:2px solid #cbd5e1; border-radius:12px; background:#fff; font-size:16px; }
+    .input:focus { border-color:#0b4f9f; outline:3px solid rgba(11,79,159,.15); }
+    .modal-backdrop { position:fixed; inset:0; z-index:70; background:rgba(2,12,27,.68); display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-backdrop.show { display:flex; }
+    .modal-panel { width:min(100%,520px); max-height:90vh; overflow:auto; }
+    .work-tile { border:2px solid #dbe3ed; border-radius:12px; padding:16px; background:#f8fafc; min-height:115px; }
+    .work-tile:hover { border-color:#062c5c; background:#eff6ff; }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <div class="ink-strip" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <div class="bg-brandDark text-white px-4 py-2 text-xs sm:text-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2"><span id="statusDot" class="status-dot open"></span><span id="statusText">દુકાન ખુલ્લી છે • રાછરડા (9:00 AM – 8:30 PM)</span></div>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-sky-200">પ્રો. : સંજયભાઈ નોકમ</span>
+        <a class="font-en font-bold text-brandYellow underline-offset-2 hover:underline" href="tel:9998481954">☎ 9998481954</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-brandDark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#home" class="inline-flex items-center gap-3 px-3 py-2 bg-brandBlue text-white border-2 border-brandDark rounded-xl">
+        <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="6" y="3" width="16" height="6" rx="1.5" stroke="#ffd200" stroke-width="2"/>
+          <path d="M4 11c0-1.1.9-2 2-2h16a2 2 0 012 2v7a2 2 0 01-2 2h-2v-4H8v4H6a2 2 0 01-2-2z" stroke="#ffd200" stroke-width="2"/>
+          <rect x="8" y="16" width="12" height="8" rx="1" fill="white" stroke="#ffd200" stroke-width="2"/>
+          <circle cx="19.5" cy="12.5" r="1.2" fill="#00aeef"/><circle cx="16.5" cy="12.5" r="1.2" fill="#e6007e"/>
+        </svg>
+        <span class="leading-tight">
+          <span class="lang-gu block font-extrabold gu">ચામુંડા કોમ્પ્યુટર</span>
+          <span class="lang-en block font-en font-extrabold text-sm text-brandYellow">Chamunda Computer</span>
+        </span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-end gap-1 sm:gap-3 text-xs sm:text-sm font-bold">
+        <a href="#services" class="px-2 py-2 rounded-lg hover:text-brandBlue"><span class="lang-en">Current Services</span><span class="lang-gu">અમારી સેવાઓ</span></a>
+        <a href="#works" class="px-2 py-2 rounded-lg hover:text-brandBlue"><span class="lang-en">Other Works</span><span class="lang-gu">અન્ય કામગીરી</span></a>
+        <button class="btn btn-yellow !min-h-[42px] !px-3 !py-2 text-xs sm:text-sm" onclick="openModal('connectModal')">For Connect</button>
+        <div class="hidden sm:flex bg-slate-100 border border-slate-300 rounded-lg p-1 gap-1" aria-label="Language">
+          <button class="lang-btn active px-2 py-1 rounded-md text-xs" data-lang-choice="both" onclick="setLanguage('both')">Both</button>
+          <button class="lang-btn px-2 py-1 rounded-md text-xs" data-lang-choice="gu" onclick="setLanguage('gu')">ગુજ</button>
+          <button class="lang-btn px-2 py-1 rounded-md text-xs" data-lang-choice="en" onclick="setLanguage('en')">EN</button>
+        </div>
+      </nav>
+    </div>
+    <div class="sm:hidden flex items-center justify-between bg-slate-100 border-t border-slate-200 px-4 py-2 text-xs">
+      <span class="font-semibold text-slate-600">Language / ભાષા</span>
+      <div class="flex gap-1">
+        <button class="lang-btn active px-2.5 py-1 rounded-md" data-lang-choice="both" onclick="setLanguage('both')">Both</button>
+        <button class="lang-btn px-2.5 py-1 rounded-md" data-lang-choice="gu" onclick="setLanguage('gu')">ગુજરાતી</button>
+        <button class="lang-btn px-2.5 py-1 rounded-md" data-lang-choice="en" onclick="setLanguage('en')">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="home" class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-10">
+    <section class="hero text-white border-2 border-brandDark rounded-2xl p-6 sm:p-9 lg:p-11 shadow-sm">
+      <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
+        <span class="inline-flex rounded-full bg-white/15 border border-white/30 px-3 py-1.5 text-xs sm:text-sm font-bold text-brandYellow">
+          <span class="lang-gu">પ્રિન્ટમાં ગુણવત્તા, સેવામાં શ્રેષ્ઠતા</span><span class="lang-en">Quality in Print, Excellence in Service</span>
+        </span>
+        <div class="flex gap-2" aria-hidden="true"><i class="w-3 h-3 rounded-full bg-brandCyan"></i><i class="w-3 h-3 rounded-full bg-brandMagenta"></i><i class="w-3 h-3 rounded-full bg-brandYellow"></i><i class="w-3 h-3 rounded-full bg-slate-950"></i></div>
+      </div>
+      <div class="grid lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-8">
+          <p class="lang-gu text-sky-100 font-semibold gu">તમારી દરેક પ્રિન્ટિંગ જરૂરિયાત માટે એક વિશ્વાસપાત્ર નામ</p>
+          <p class="lang-en text-sky-100/90 text-sm font-en en">A trusted name for Xerox, digital printing and invitation cards in Rachharda.</p>
+          <h1 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+            <span class="lang-gu block gu">ચામુંડા કોમ્પ્યુટર</span>
+            <span class="lang-en block font-en text-brandYellow text-2xl sm:text-3xl mt-2">CHAMUNDA COMPUTER</span>
+          </h1>
+          <div class="flex flex-wrap gap-2 mt-5 text-xs sm:text-sm font-bold">
+            <span class="bg-brandYellow text-brandDark rounded-lg px-3 py-2">પ્રો. : સંજયભાઈ નોકમ</span>
+            <span class="bg-white/15 border border-white/30 rounded-lg px-3 py-2">રાછરડા (Rachharda)</span>
+          </div>
+        </div>
+        <aside class="lg:col-span-4 bg-white/10 border border-white/30 rounded-xl p-4 sm:p-5">
+          <p class="text-brandYellow text-sm font-extrabold">Quick Order / તત્કાલ ઓર્ડર</p>
+          <p class="text-sm text-sky-100 mt-2 leading-relaxed">Send your PDF, photo or printing details on WhatsApp. The owner will confirm the final price and delivery time.</p>
+          <div class="grid gap-2.5 mt-4">
+            <a href="#services" class="btn btn-yellow w-full">Choose a service</a>
+            <a href="https://wa.me/919998481954?text=Hello%20Chamunda%20Computer%2C%20I%20want%20to%20inquire%20about%20printing%20services." target="_blank" rel="noopener noreferrer" class="btn btn-green w-full">WhatsApp: 9998481954</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="services" class="scroll-mt-36">
+      <div class="mb-5">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-brandDark">Customer Services <span class="lang-gu text-lg sm:text-xl text-brandBlue">(અમારી મુખ્ય સેવાઓ)</span></h2>
+        <p class="text-sm text-slate-600 mt-2">Choose a service to view its options and send an order inquiry.</p>
+      </div>
+      <div class="grid md:grid-cols-3 sheet overflow-hidden">
+        <a href="#xerox" class="service-link p-5 sm:p-6 border-b-2 md:border-b-0 md:border-r-2 border-brandDark group">
+          <div>
+            <span class="text-xs font-extrabold text-sky-800 bg-sky-100 border border-sky-200 rounded-md px-2.5 py-1">01 · XEROX & PHOTO</span>
+            <div class="mt-5 text-brandBlue">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+            </div>
+            <h3 class="lang-gu text-xl font-extrabold text-brandDark mt-3 gu">ઝેરોક્ષ અને પાસપોર્ટ સાઈઝ ફોટો</h3>
+            <h3 class="lang-en font-en text-lg font-bold text-brandBlue mt-1">Xerox & Passport Size Photo</h3>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">B&W and colour copies, document printouts, lamination, binding and passport-size photos.</p>
+          </div>
+          <span class="mt-6 pt-4 border-t border-slate-200 flex justify-between text-sm font-extrabold text-brandBlue"><span>View services / વધુ જાણો</span><span>→</span></span>
+        </a>
+        <a href="#cards" class="service-link p-5 sm:p-6 border-b-2 md:border-b-0 md:border-r-2 border-brandDark group">
+          <div>
+            <span class="text-xs font-extrabold text-pink-800 bg-pink-50 border border-pink-200 rounded-md px-2.5 py-1">02 · CARD PRINTING</span>
+            <div class="mt-5 text-brandMagenta">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8l9 6 9-6"/></svg>
+            </div>
+            <h3 class="lang-gu text-xl font-extrabold text-brandDark mt-3 gu">લગ્ન કંકોત્રી અને શ્રદ્ધાંજલિ કાર્ડ</h3>
+            <h3 class="lang-en font-en text-lg font-bold text-brandBlue mt-1">Wedding & Tribute Cards</h3>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">Gujarati and English wedding invitations, ceremonial cards and Shraddhanjali cards.</p>
+          </div>
+          <span class="mt-6 pt-4 border-t border-slate-200 flex justify-between text-sm font-extrabold text-brandBlue"><span>View services / વધુ જાણો</span><span>→</span></span>
+        </a>
+        <a href="#commercial" class="service-link p-5 sm:p-6 group">
+          <div>
+            <span class="text-xs font-extrabold text-amber-900 bg-yellow-100 border border-yellow-300 rounded-md px-2.5 py-1">03 · COMMERCIAL PRINT</span>
+            <div class="mt-5 text-amber-700">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h8M6 14h5"/><circle cx="17" cy="12" r="2"/></svg>
+            </div>
+            <h3 class="lang-gu text-xl font-extrabold text-brandDark mt-3 gu">બેનર, વિઝિટીંગ કાર્ડ અને પેમ્પ્લેટ</h3>
+            <h3 class="lang-en font-en text-lg font-bold text-brandBlue mt-1">Banners, Visiting Cards & Pamphlets</h3>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed">Flex banners, posters, business cards, pamphlets and promotional printing.</p>
+          </div>
+          <span class="mt-6 pt-4 border-t border-slate-200 flex justify-between text-sm font-extrabold text-brandBlue"><span>View services / વધુ જાણો</span><span>→</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section id="service-details" class="space-y-5 scroll-mt-32">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div><h2 class="text-2xl font-extrabold text-brandDark">Service details <span class="lang-gu text-lg text-brandBlue">(સેવાની વિગતો)</span></h2><p class="text-sm text-slate-600 mt-1">Select a service and send the details. Final pricing is confirmed by the shop.</p></div>
+      </div>
+      <div id="xerox" class="sheet p-5 sm:p-6 scroll-mt-32">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div><p class="text-xs font-extrabold text-brandBlue">GROUP 01</p><h3 class="text-xl font-extrabold text-brandDark mt-1">Xerox & Passport Photo <span class="lang-gu text-base text-brandBlue">ઝેરોક્ષ અને પાસપોર્ટ ફોટો</span></h3><p class="text-sm text-slate-600 mt-1">Choose the work you need.</p></div>
+          <a href="tel:9998481954" class="text-sm font-bold text-brandBlue underline">Call owner</a>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+          <button class="choice" onclick="selectChoice(this,'B&W Xerox / બ્લેક એન્ડ વ્હાઇટ ઝેરોક્ષ')">B&W Xerox<span class="lang-gu block text-sm font-semibold">બ્લેક એન્ડ વ્હાઇટ ઝેરોક્ષ</span></button>
+          <button class="choice" onclick="selectChoice(this,'Colour Print / કલર પ્રિન્ટ')">Colour Print<span class="lang-gu block text-sm font-semibold">કલર પ્રિન્ટ</span></button>
+          <button class="choice" onclick="selectChoice(this,'Passport Size Photo / પાસપોર્ટ ફોટો')">Passport Size Photo<span class="lang-gu block text-sm font-semibold">પાસપોર્ટ સાઈઝ ફોટો</span></button>
+          <button class="choice" onclick="selectChoice(this,'Lamination / લેમિનેશન')">Lamination<span class="lang-gu block text-sm font-semibold">લેમિનેશન</span></button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4 mt-5">
+          <label class="text-sm font-bold">Quantity / જથ્થો<input id="xeroxQty" class="input mt-1" type="number" min="1" value="1"></label>
+          <label class="text-sm font-bold">Name / નામ<input id="xeroxName" class="input mt-1" type="text" placeholder="Your name"></label>
+        </div>
+        <label class="block text-sm font-bold mt-4">Note / વધુ વિગત<textarea id="xeroxNote" class="input mt-1 min-h-[90px]" placeholder="Add paper size, colour, number of pages or other details"></textarea></label>
+        <div class="mt-4 flex flex-wrap gap-2"><button class="btn btn-yellow" onclick="sendGroupOrder('xerox')">Send order inquiry</button><span class="text-xs text-slate-500 self-center">Final price will be confirmed by the owner.</span></div>
+      </div>
+
+      <div id="cards" class="sheet p-5 sm:p-6 scroll-mt-32">
+        <p class="text-xs font-extrabold text-brandBlue">GROUP 02</p><h3 class="text-xl font-extrabold text-brandDark mt-1">Wedding & Tribute Cards <span class="lang-gu text-base text-brandBlue">લગ્ન કંકોત્રી અને શ્રદ્ધાંજલિ કાર્ડ</span></h3>
+        <div class="grid sm:grid-cols-2 gap-3 mt-5">
+          <button class="choice" onclick="selectChoice(this,'Wedding Invitation / લગ્ન કંકોત્રી')">Wedding Invitation<span class="lang-gu block text-sm font-semibold">લગ્ન કંકોત્રી</span></button>
+          <button class="choice" onclick="selectChoice(this,'Shraddhanjali Card / શ્રદ્ધાંજલિ કાર્ડ')">Shraddhanjali Card<span class="lang-gu block text-sm font-semibold">શ્રદ્ધાંજલિ કાર્ડ</span></button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4 mt-5">
+          <label class="text-sm font-bold">Quantity / જથ્થો<input id="cardsQty" class="input mt-1" type="number" min="1" value="100"></label>
+          <label class="text-sm font-bold">Name / નામ<input id="cardsName" class="input mt-1" type="text" placeholder="Your name"></label>
+        </div>
+        <label class="block text-sm font-bold mt-4">Design or card details / ડિઝાઇનની વિગત<textarea id="cardsNote" class="input mt-1 min-h-[90px]" placeholder="Mention size, design, language and delivery date"></textarea></label>
+        <div class="mt-4"><button class="btn btn-yellow" onclick="sendGroupOrder('cards')">Send order inquiry</button></div>
+      </div>
+
+      <div id="commercial" class="sheet p-5 sm:p-6 scroll-mt-32">
+        <p class="text-xs font-extrabold text-brandBlue">GROUP 03</p><h3 class="text-xl font-extrabold text-brandDark mt-1">Commercial Printing <span class="lang-gu text-base text-brandBlue">કોમર્શિયલ પ્રિન્ટિંગ</span></h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5">
+          <button class="choice" onclick="selectChoice(this,'Banner & Poster / બેનર અને પોસ્ટર')">Banner & Poster<span class="lang-gu block text-sm font-semibold">બેનર અને પોસ્ટર</span></button>
+          <button class="choice" onclick="selectChoice(this,'Visiting Card / વિઝિટીંગ કાર્ડ')">Visiting Card<span class="lang-gu block text-sm font-semibold">વિઝિટીંગ કાર્ડ</span></button>
+          <button class="choice" onclick="selectChoice(this,'Pamphlet / પેમ્પ્લેટ')">Pamphlet<span class="lang-gu block text-sm font-semibold">પેમ્પ્લેટ</span></button>
+          <button class="choice" onclick="selectChoice(this,'Bill Book / બિલ બુક')">Bill Book<span class="lang-gu block text-sm font-semibold">બિલ બુક</span></button>
+          <button class="choice" onclick="selectChoice(this,'Letterpad / લેટરપેડ')">Letterpad<span class="lang-gu block text-sm font-semibold">લેટરપેડ</span></button>
+          <button class="choice" onclick="selectChoice(this,'Sticker Printing / સ્ટીકર પ્રિન્ટિંગ')">Sticker Printing<span class="lang-gu block text-sm font-semibold">સ્ટીકર પ્રિન્ટિંગ</span></button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4 mt-5">
+          <label class="text-sm font-bold">Quantity / જથ્થો<input id="commercialQty" class="input mt-1" type="number" min="1" value="500"></label>
+          <label class="text-sm font-bold">Name / નામ<input id="commercialName" class="input mt-1" type="text" placeholder="Your name"></label>
+        </div>
+        <label class="block text-sm font-bold mt-4">Size and other details / સાઈઝ અને અન્ય વિગત<textarea id="commercialNote" class="input mt-1 min-h-[90px]" placeholder="Mention size, paper, design and delivery date"></textarea></label>
+        <div class="mt-4"><button class="btn btn-yellow" onclick="sendGroupOrder('commercial')">Send order inquiry</button></div>
+      </div>
+      <style>
+        .choice { min-height:78px; border:2px solid #062c5c; border-radius:12px; padding:14px; text-align:left; font-weight:800; background:white; color:#062c5c; }
+        .choice.selected { background:#0b4f9f; color:white; border-color:#062c5c; }
+        .choice.selected .lang-gu { color:white; }
+        .choice:hover { background:#eff6ff; }
+        .choice.selected:hover { background:#0b4f9f; }
+      </style>
+    </section>
+
+    <section id="works" class="scroll-mt-32">
+      <div class="sheet p-5 sm:p-7">
+        <div class="border-b border-slate-200 pb-4">
+          <h2 class="text-2xl font-extrabold text-brandDark">Other Works <span class="lang-gu text-lg text-brandBlue">અન્ય કામગીરી</span></h2>
+          <p class="text-sm text-slate-600 mt-1">Other printing and stationery services available at the shop.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-5">
+          <div class="work-tile"><b class="text-brandDark">Wedding Invitation</b><span class="lang-gu block text-sm text-slate-600 mt-1">લગ્ન કંકોત્રી</span></div>
+          <div class="work-tile"><b class="text-brandDark">Banner & Poster</b><span class="lang-gu block text-sm text-slate-600 mt-1">બેનર અને પોસ્ટર</span></div>
+          <div class="work-tile"><b class="text-brandDark">Visiting Card</b><span class="lang-gu block text-sm text-slate-600 mt-1">વિઝિટીંગ કાર્ડ</span></div>
+          <div class="work-tile"><b class="text-brandDark">Bill Book & Receipt Pad</b><span class="lang-gu block text-sm text-slate-600 mt-1">બિલ બુક</span></div>
+          <div class="work-tile"><b class="text-brandDark">Office Letterpad</b><span class="lang-gu block text-sm text-slate-600 mt-1">લેટરપેડ</span></div>
+          <div class="work-tile"><b class="text-brandDark">Advertising Pamphlet</b><span class="lang-gu block text-sm text-slate-600 mt-1">પેમ્પ્લેટ</span></div>
+          <div class="work-tile"><b class="text-brandDark">Custom Sticker</b><span class="lang-gu block text-sm text-slate-600 mt-1">સ્ટીકર પ્રિન્ટિંગ</span></div>
+          <div class="work-tile"><b class="text-brandDark">Shraddhanjali Card</b><span class="lang-gu block text-sm text-slate-600 mt-1">શ્રદ્ધાંજલિ કાર્ડ</span></div>
+          <div class="work-tile"><b class="text-brandDark">Passport Photo</b><span class="lang-gu block text-sm text-slate-600 mt-1">પાસપોર્ટ સાઈઝ ફોટો</span></div>
+          <div class="work-tile bg-brandBlue border-brandDark text-white"><b class="text-brandYellow">Other Printing Works</b><span class="lang-gu block text-sm text-sky-100 mt-1">અન્ય તમામ પ્રિન્ટિંગ કામગીરી</span></div>
+        </div>
+        <div class="mt-6 pt-5 border-t-2 border-slate-200 flex flex-wrap gap-3">
+          <span class="rounded-xl border border-brandDark bg-brandYellow px-3 py-2 text-sm font-extrabold text-brandDark">✓ Best Quality / ઉત્તમ ગુણવત્તા</span>
+          <span class="rounded-xl border border-sky-300 bg-sky-100 px-3 py-2 text-sm font-extrabold text-brandDark">✓ Fast Service / ઝડપી સેવા</span>
+          <span class="rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-2 text-sm font-extrabold text-emerald-950">✓ Reasonable Price / યોગ્ય ભાવ</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="scroll-mt-32">
+      <div class="sheet p-5 sm:p-8">
+        <div class="grid lg:grid-cols-12 gap-7">
+          <div class="lg:col-span-7">
+            <span class="inline-flex bg-brandDark text-brandYellow rounded-lg px-3 py-1 text-xs font-extrabold">ABOUT US · અમારો પરિચય</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-brandDark mt-4"><span class="lang-gu">ચામુંડા કોમ્પ્યુટર</span><span class="lang-en font-en text-brandBlue text-xl block sm:inline sm:ml-2">(Chamunda Computer)</span></h2>
+            <p class="text-sm sm:text-base text-slate-700 mt-3 leading-relaxed">Located in <b>રાછરડા (Rachharda)</b>, we provide Xerox, digital printing, wedding invitation cards and commercial stationery services for local businesses, schools and families.</p>
+            <div class="grid sm:grid-cols-3 gap-3 mt-5">
+              <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3"><span class="text-xs text-slate-500 font-bold">Proprietor / પ્રો.</span><b class="block text-brandDark mt-1">સંજયભાઈ નોકમ</b><span class="text-xs text-slate-600">Sanjaybhai Nokam</span></div>
+              <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3"><span class="text-xs text-slate-500 font-bold">Address / સરનામું</span><b class="block text-brandDark mt-1">રાછરડા</b><span class="text-xs text-slate-600">Dist. Dahod, Gujarat</span></div>
+              <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3"><span class="text-xs text-slate-500 font-bold">Mobile / મોબાઈલ</span><b class="block text-brandBlue mt-1 font-en">9998481954</b><button id="copyPhoneBtn" onclick="copyPhoneNumber()" class="text-xs underline mt-1 font-bold">Copy number</button></div>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-5"><a class="btn btn-blue" href="tel:9998481954">Call owner</a><a class="btn btn-green" href="https://wa.me/919998481954" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+          </div>
+          <div class="lg:col-span-5 bg-slate-50 border-2 border-brandDark rounded-xl p-5">
+            <h3 class="font-extrabold text-brandDark text-lg">Quick Inquiry <span class="lang-gu text-sm text-brandBlue">તત્કાલ સંપર્ક</span></h3>
+            <form id="inquiryForm" class="space-y-3 mt-4">
+              <label class="block text-sm font-bold">Your Name / તમારું નામ<input id="aboutName" required class="input mt-1" placeholder="Enter your name"></label>
+              <label class="block text-sm font-bold">Select Work / કામની વિગત<select id="aboutService" class="input mt-1"><option>Xerox / ઝેરોક્ષ</option><option>Wedding Card / લગ્ન કંકોત્રી</option><option>Shraddhanjali Card / શ્રદ્ધાંજલિ કાર્ડ</option><option>Banner & Poster / બેનર અને પોસ્ટર</option><option>Visiting Card / વિઝિટીંગ કાર્ડ</option><option>Other Printing Work / અન્ય કામગીરી</option></select></label>
+              <label class="block text-sm font-bold">Message / વિગત<textarea id="aboutNote" class="input mt-1 min-h-[85px]" placeholder="Quantity, size or any other details"></textarea></label>
+              <button type="submit" class="btn btn-yellow w-full">Send inquiry on WhatsApp</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-brandDark text-white border-t-2 border-brandDark mt-10">
+    <div class="ink-strip"><span></span><span></span><span></span><span></span></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="text-center sm:text-left"><b class="text-brandYellow">ચામુંડા કોમ્પ્યુટર (Chamunda Computer)</b><span class="block sm:inline sm:ml-2 text-sky-100">• પ્રો. સંજયભાઈ નોકમ • રાછરડા, જિ. દાહોદ</span></div>
+      <div class="flex flex-wrap justify-center gap-4 text-sky-100 font-semibold"><a href="#services" class="hover:text-brandYellow">Services</a><a href="#works" class="hover:text-brandYellow">Other Works</a><a href="tel:9998481954" class="text-brandYellow font-extrabold">9998481954</a></div>
+    </div>
+  </footer>
+
+  <div id="connectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="connectTitle" onclick="if(event.target===this)closeModal()">
+    <div class="modal-panel sheet p-5 sm:p-6">
+      <div class="flex justify-between gap-4 items-start border-b border-slate-200 pb-4">
+        <div><p class="text-xs font-extrabold text-brandBlue">રાછરડા · સંજયભાઈ નોકમ</p><h2 id="connectTitle" class="text-2xl font-extrabold text-brandDark mt-1">For Connect <span class="lang-gu text-lg text-brandBlue">(સંપર્ક કરો)</span></h2></div>
+        <button onclick="closeModal()" aria-label="Close" class="btn !min-h-[42px] !px-3">✕</button>
+      </div>
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-xl p-3 mt-4 flex items-center justify-between gap-3">
+        <div><b class="block text-brandDark">9998481954</b><span class="text-xs text-slate-600">Call / WhatsApp · Rachharda</span></div><a class="btn btn-blue !min-h-[42px]" href="tel:9998481954">Call</a>
+      </div>
+      <form id="connectForm" class="space-y-3 mt-4">
+        <label class="block text-sm font-bold">Your Name / તમારું નામ<input id="connectName" required class="input mt-1" placeholder="Enter your name"></label>
+        <label class="block text-sm font-bold">Mobile Number / મોબાઈલ નંબર<input id="connectPhone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" class="input mt-1" placeholder="10-digit mobile number"></label>
+        <label class="block text-sm font-bold">Work Details / કામની વિગત<textarea id="connectWork" class="input mt-1 min-h-[80px]" placeholder="What printing work do you need?"></textarea></label>
+        <button class="btn btn-yellow w-full" type="submit">Send via WhatsApp</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let selectedChoices = {};
+    function setLanguage(mode) {
+      document.documentElement.dataset.lang = mode;
+      document.querySelectorAll('[data-lang-choice]').forEach(b => {
+        const active = b.dataset.langChoice === mode;
+        b.classList.toggle('bg-brandDark', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('font-extrabold', active);
+        b.classList.toggle('text-slate-700', !active);
+      });
+    }
+    function selectChoice(button, value) {
+      const group = button.closest('.sheet');
+      group.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
+      button.classList.add('selected');
+      const id = group.id;
+      selectedChoices[id] = value;
+    }
+    function openModal(id) { document.getElementById(id).classList.add('show'); document.body.style.overflow='hidden'; }
+    function closeModal() { document.getElementById('connectModal').classList.remove('show'); document.body.style.overflow=''; }
+    function sendWhatsApp(message) { window.open('https://wa.me/919998481954?text='+encodeURIComponent(message),'_blank','noopener,noreferrer'); }
+    function sendGroupOrder(group) {
+      const names = {xerox:'Xerox & Passport Photo',cards:'Wedding & Tribute Cards',commercial:'Commercial Printing'};
+      const qty = document.getElementById(group+'Qty').value || 'Not specified';
+      const name = document.getElementById(group+'Name').value.trim() || 'Not provided';
+      const note = document.getElementById(group+'Note').value.trim() || 'No additional note';
+      const selected = selectedChoices[group] || 'Please help me choose the service';
+      sendWhatsApp('નમસ્તે ચામુંડા કોમ્પ્યુટર,\\nService: '+names[group]+'\\nSelected work: '+selected+'\\nName: '+name+'\\nQuantity: '+qty+'\\nDetails: '+note+'\\nPlease confirm price and delivery time.');
+    }
+    document.getElementById('inquiryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      sendWhatsApp('નમસ્તે સંજયભાઈ,\\nName: '+document.getElementById('aboutName').value.trim()+'\\nWork: '+document.getElementById('aboutService').value+'\\nDetails: '+(document.getElementById('aboutNote').value.trim()||'Please share price and delivery time.'));
+    });
+    document.getElementById('connectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      sendWhatsApp('નમસ્તે ચામુંડા કોમ્પ્યુટર,\\nName: '+document.getElementById('connectName').value.trim()+'\\nMobile: '+document.getElementById('connectPhone').value.trim()+'\\nWork: '+(document.getElementById('connectWork').value.trim()||'Printing inquiry'));
+      closeModal();
+    });
+    async function copyPhoneNumber() {
+      const btn = document.getElementById('copyPhoneBtn');
+      try { await navigator.clipboard.writeText('9998481954'); btn.textContent='Copied: 9998481954'; }
+      catch { btn.textContent='Copy unavailable. Call 9998481954'; }
+    }
+    function updateShopStatus() {
+      const parts = new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+      const h=Number(parts.find(p=>p.type==='hour').value), m=Number(parts.find(p=>p.type==='minute').value);
+      const t=h+m/60, open=t>=9 && t<20.5;
+      document.getElementById('statusDot').classList.toggle('open',open);
+      document.getElementById('statusDot').style.background=open?'#34d399':'#fbbf24';
+      document.getElementById('statusText').textContent=open?'દુકાન ખુલ્લી છે • Shop Open • રાછરડા (9:00 AM – 8:30 PM)':'દુકાન અત્યારે બંધ છે • Closed • WhatsApp inquiry available';
+    }
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+    setLanguage('both'); updateShopStatus();
+  </script>
+</body>
+</html>
