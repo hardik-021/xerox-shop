@@ -6,6 +6,7 @@
  */
 import { NextResponse } from "next/server";
 import { requireOwner } from "../../../../lib/auth.js";
+import { hasSupabaseConfig } from "../../../../lib/supabase-server.js";
 import {
   calcBillTotals,
   calcLineAmount,
@@ -58,6 +59,17 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    if (!hasSupabaseConfig()) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Supabase is not configured on this server. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in Cloudflare Settings -> Variables and Secrets.",
+        },
+        { status: 500 }
+      );
+    }
+
     const { supabase } = await requireOwner();
     const body = await request.json();
 
