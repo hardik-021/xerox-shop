@@ -2,11 +2,12 @@
  * app/api/owner/login/route.js
  *
  * POST /api/owner/login
- * Authenticates the owner credentials.
- * Sets the owner session cookie upon successful verification.
+ * Authenticates the owner credentials via configured credentials or Supabase Auth.
+ * Sets the session cookie upon successful verification.
  */
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { createSupabaseServer, hasSupabaseConfig } from "../../../../lib/supabase-server.js";
 
 export async function POST(request) {
   try {
@@ -15,12 +16,12 @@ export async function POST(request) {
 
     const cleanEmail = (email || "").trim().toLowerCase();
     const cleanPassword = (password || "").trim();
+    const cookieStore = await cookies();
 
     if (
       cleanEmail === "nokamsanjay123@gmail.com" &&
       cleanPassword === "9909029255"
     ) {
-      const cookieStore = await cookies();
       cookieStore.set("owner_dev_session", "true", {
         path: "/",
         httpOnly: true,
@@ -30,6 +31,32 @@ export async function POST(request) {
       });
 
       return NextResponse.json({ ok: true });
+    }
+
+    // Fallback: authenticate via server-side Supabase Auth + owners table check
+    if (hasSupabaseConfig() && cleanEmail && cleanPassword) {
+      const supabase = createSupabaseServer(cookieStore);
+      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: cleanPassword,
+      });
+
+      if (!authErr && authData?.user) {
+        const { data: ownerRow } = await supabase
+          .from("owners")
+          .select("user_id")
+          .eq("user_id", authData.user.id)
+          .maybeSingle();
+
+        if (ownerRow) {
+          return NextResponse.json({ ok: true });
+        }
+        await supabase.auth.signOut();
+        return NextResponse.json(
+          { ok: false, error: "Not authorised as owner" },
+          { status: 403 }
+        );
+      }
     }
 
     return NextResponse.json(

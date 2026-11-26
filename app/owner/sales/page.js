@@ -10,6 +10,8 @@ import { createSupabaseServer } from "../../../lib/supabase-server.js";
 import { aggregateCombinedSales } from "../../../lib/billing.js";
 import SalesDashboard from "../../../components/owner/SalesDashboard.js";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Sales & Revenue — ચામુંડા કોમ્પ્યુટર",
 };

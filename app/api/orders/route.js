@@ -15,7 +15,12 @@ import { cookies } from "next/headers";
 import { checkRateLimit, getClientIp } from "../../../lib/rate-limit.js";
 import { validateOrderSubmission, generateOrderToken } from "../../../lib/order-validate.js";
 import { getServiceDetail, DEFAULT_CATEGORIES } from "../../../lib/catalog.js";
-import { createSupabaseServer } from "../../../lib/supabase-server.js";
+import { createSupabaseServer, hasSupabaseConfig } from "../../../lib/supabase-server.js";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isUuid(val) {
+  return typeof val === "string" && UUID_REGEX.test(val);
+}
 
 export async function POST(request) {
   try {
@@ -90,19 +95,34 @@ export async function POST(request) {
 
     let savedOrderId = null;
 
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+    if (hasSupabaseConfig()) {
       const supabase = createSupabaseServer(cookieStore);
+
+      // Ensure service_id is a valid UUID if DB services table exists
+      let dbServiceId = isUuid(orderRecord.service_id) ? orderRecord.service_id : null;
+      if (!dbServiceId && serviceSlug) {
+        const { data: srvRow } = await supabase
+          .from("services")
+          .select("id")
+          .eq("slug", serviceSlug)
+          .maybeSingle();
+        if (srvRow?.id) {
+          dbServiceId = srvRow.id;
+        }
+      }
+
+      const dbOptionId = isUuid(orderRecord.option_id) ? orderRecord.option_id : null;
 
       const { data: dbOrder, error: insErr } = await supabase
         .from("orders")
         .insert({
           token,
-          service_id: orderRecord.service_id,
+          service_id: dbServiceId,
           service_name_gu: orderRecord.service_name_gu,
           service_name_en: orderRecord.service_name_en,
           customer_name: orderRecord.customer_name,
           phone: orderRecord.phone,
-          option_id: orderRecord.option_id,
+          option_id: dbOptionId,
           option_name_gu: orderRecord.option_name_gu,
           option_name_en: orderRecord.option_name_en,
           quantity: orderRecord.quantity,
@@ -118,21 +138,36 @@ export async function POST(request) {
         .select("id")
         .single();
 
-      if (!insErr && dbOrder) {
+      if (insErr) {
+        return NextResponse.json(
+          { error: `Failed to save order: ${insErr.message}` },
+          { status: 500 }
+        );
+      }
+
+      if (dbOrder) {
         savedOrderId = dbOrder.id;
 
-        // Attach file records to this order and set service-specific keep hours
-        if (Array.isArray(payload.file_ids) && payload.file_ids.length > 0) {
+        // Attach valid UUID file records to this order and set service-specific keep hours
+        const validFileIds = Array.isArray(payload.file_ids)
+          ? payload.file_ids.filter(isUuid)
+          : [];
+
+        if (validFileIds.length > 0) {
           const keepHours = service.file_keep_hours || 24;
           const deleteAfter = new Date(Date.now() + keepHours * 3600 * 1000).toISOString();
+          const fileUpdates = {
+            order_id: savedOrderId,
+            delete_after: deleteAfter,
+          };
+          if (orderRecord.print_options?.page_count) {
+            fileUpdates.page_count = Number(orderRecord.print_options.page_count) || 1;
+          }
 
           await supabase
             .from("order_files")
-            .update({
-              order_id: savedOrderId,
-              delete_after: deleteAfter,
-            })
-            .in("id", payload.file_ids);
+            .update(fileUpdates)
+            .in("id", validFileIds);
         }
       }
     }

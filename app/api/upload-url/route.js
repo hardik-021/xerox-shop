@@ -12,7 +12,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { checkRateLimit, getClientIp } from "../../../lib/rate-limit.js";
-import { createSupabaseServer } from "../../../lib/supabase-server.js";
+import { createSupabaseServer, hasSupabaseConfig } from "../../../lib/supabase-server.js";
 
 const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 20 * 1024 * 1024; // 20 MB
@@ -62,7 +62,7 @@ export async function POST(request) {
     let fileId = uniquePrefix;
     let uploadUrl = null;
 
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+    if (hasSupabaseConfig()) {
       const cookieStore = await cookies();
       const supabase = createSupabaseServer(cookieStore);
 
@@ -80,20 +80,28 @@ export async function POST(request) {
 
       uploadUrl = signedData?.signedUrl;
 
-      // Insert unattached record in order_files table
+      // Insert unattached record in order_files table using actual schema columns
       const { data: fileRow, error: dbErr } = await supabase
         .from("order_files")
         .insert({
           field_key,
-          path: storagePath,
+          file_path: storagePath,
           file_name: cleanName,
-          size_bytes: file_size,
+          file_size: file_size,
+          mime_type: mime_type.toLowerCase(),
           delete_after: deleteAfter,
         })
         .select("id")
         .single();
 
-      if (!dbErr && fileRow) {
+      if (dbErr) {
+        return NextResponse.json(
+          { error: `Failed to register upload record: ${dbErr.message}` },
+          { status: 500 }
+        );
+      }
+
+      if (fileRow) {
         fileId = fileRow.id;
       }
     }

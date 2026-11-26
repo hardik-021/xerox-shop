@@ -9,7 +9,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { countPdfPages } from "../../../../lib/pdf-pages.js";
-import { createSupabaseServer } from "../../../../lib/supabase-server.js";
+import { createSupabaseServer, hasSupabaseConfig } from "../../../../lib/supabase-server.js";
 
 export async function POST(request) {
   try {
@@ -31,7 +31,7 @@ export async function POST(request) {
       }
 
       // Read PDF buffer from Supabase storage using secret key
-      if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+      if (hasSupabaseConfig()) {
         const cookieStore = await cookies();
         const supabase = createSupabaseServer(cookieStore);
 

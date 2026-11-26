@@ -41,6 +41,7 @@ function BillingDeskInner({
   const searchParams = useSearchParams();
 
   const [activeTab, setActiveTab] = useState("new"); // "new" | "bills"
+  const [bills, setBills] = useState(initialBills);
 
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -182,15 +183,24 @@ function BillingDeskInner({
       const res = await fetch("/api/owner/bills", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        cache: "no-store",
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to save bill");
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Server error (${res.status}): invalid response`);
+      }
+
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || `Failed to save bill (${res.status})`);
       }
 
       setSavedBill(data.bill);
+      setBills((prev) => [data.bill, ...prev.filter((b) => b.id !== data.bill.id)]);
     } catch (err) {
       setErrorMsg(err.message || "Something went wrong saving the bill.");
     } finally {
@@ -207,7 +217,7 @@ function BillingDeskInner({
   }
 
   function getUnitShort(unitKey) {
-    return labels[`unit_${unitKey}_short}`] || unitKey;
+    return labels[`unit_${unitKey}_short`] || unitKey;
   }
 
   const todayStr = useMemo(() => {
@@ -237,6 +247,20 @@ function BillingDeskInner({
           }
           #owner-main {
             margin: 0 !important;
+            padding: 0 !important;
+          }
+          .printable-modal-backdrop {
+            position: static !important;
+            background: transparent !important;
+            padding: 0 !important;
+            display: block !important;
+          }
+          .printable-modal-sheet {
+            outline: none !important;
+            border: none !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            overflow: visible !important;
             padding: 0 !important;
           }
           .printable-bill-wrapper {
@@ -340,7 +364,8 @@ function BillingDeskInner({
       {/* ── TAB 2: BILLS LIST ── */}
       {activeTab === "bills" ? (
         <BillsList
-          initialBills={initialBills}
+          initialBills={bills}
+          onBillsChange={setBills}
           shopSettings={shopSettings}
           locale={locale}
           t={t}
@@ -1127,6 +1152,22 @@ function BillingDeskInner({
               </div>
 
               {/* Actions */}
+              {errorMsg && (
+                <div
+                  role="alert"
+                  style={{
+                    backgroundColor: "var(--color-riso-pink)",
+                    color: "#000",
+                    border: "2px solid var(--color-toner)",
+                    padding: "8px 12px",
+                    marginBottom: "12px",
+                    fontWeight: 700,
+                    fontSize: "0.8125rem",
+                  }}
+                >
+                  ⚠ {errorMsg}
+                </div>
+              )}
               <div style={{ display: "flex", gap: "10px" }}>
                 <button
                   type="submit"

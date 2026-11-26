@@ -14,7 +14,7 @@
  * - Receive Payment dialog (amount, payment mode: cash/upi/bank, notes).
  * - View & Print modal supporting clean black-on-white A4/A5 paper layout.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   JOB_STATUSES,
   PAYMENT_MODES,
@@ -26,6 +26,7 @@ import {
 
 export default function BillsList({
   initialBills = [],
+  onBillsChange,
   shopSettings = {},
   locale = "gu",
   t,
@@ -33,6 +34,36 @@ export default function BillsList({
   const labels = t.billing || {};
 
   const [bills, setBills] = useState(initialBills);
+  const [loadingBills, setLoadingBills] = useState(false);
+
+  // Sync with parent list updates and refresh fresh bills from server on mount
+  useEffect(() => {
+    setBills(initialBills);
+  }, [initialBills]);
+
+  useEffect(() => {
+    let active = true;
+    async function refreshBills() {
+      setLoadingBills(true);
+      try {
+        const res = await fetch("/api/owner/bills", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && data?.ok && Array.isArray(data.bills)) {
+          setBills(data.bills);
+          if (onBillsChange) onBillsChange(data.bills);
+        }
+      } catch {
+        // Keep current list on transient network error
+      } finally {
+        if (active) setLoadingBills(false);
+      }
+    }
+    refreshBills();
+    return () => {
+      active = false;
+    };
+  }, []);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [payFilter, setPayFilter] = useState("all");
@@ -69,9 +100,11 @@ export default function BillsList({
   async function handleStatusChange(billId, newStatus) {
     try {
       // Optimistic update
-      setBills((prev) =>
-        prev.map((b) => (b.id === billId ? { ...b, status: newStatus } : b))
-      );
+      setBills((prev) => {
+        const next = prev.map((b) => (b.id === billId ? { ...b, status: newStatus } : b));
+        if (onBillsChange) onBillsChange(next);
+        return next;
+      });
 
       const res = await fetch(`/api/owner/bills/${billId}`, {
         method: "PATCH",
@@ -127,9 +160,11 @@ export default function BillsList({
       }
 
       // Update local bills list with updated bill from server
-      setBills((prev) =>
-        prev.map((b) => (b.id === data.bill.id ? data.bill : b))
-      );
+      setBills((prev) => {
+        const next = prev.map((b) => (b.id === data.bill.id ? data.bill : b));
+        if (onBillsChange) onBillsChange(next);
+        return next;
+      });
 
       setActivePaymentBill(null);
       showToast(labels.paymentRecorded || "Payment recorded!");
@@ -736,6 +771,7 @@ export default function BillsList({
       {/* ── Modal 2: View / Print Bill Dialog ── */}
       {viewBill && (
         <div
+          className="printable-modal-backdrop"
           style={{
             position: "fixed",
             inset: 0,
@@ -749,7 +785,7 @@ export default function BillsList({
           }}
         >
           <div
-            className="sheet"
+            className="sheet printable-modal-sheet"
             style={{
               backgroundColor: "var(--color-sheet)",
               outline: "2px solid var(--color-toner)",

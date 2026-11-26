@@ -188,6 +188,7 @@ export async function POST(request) {
     }
 
     // 3. Insert payment if advance > 0
+    const savedPayments = [];
     if (totals.paid > 0) {
       const paymentPayload = {
         bill_id: bill.id,
@@ -197,7 +198,19 @@ export async function POST(request) {
         paid_at: new Date().toISOString(),
       };
 
-      await supabase.from("bill_payments").insert(paymentPayload);
+      const { data: payRow, error: payErr } = await supabase
+        .from("bill_payments")
+        .insert(paymentPayload)
+        .select()
+        .single();
+
+      if (payErr) {
+        return NextResponse.json(
+          { ok: false, error: `Bill created, but failed to record advance payment: ${payErr.message}` },
+          { status: 500 }
+        );
+      }
+      if (payRow) savedPayments.push(payRow);
     }
 
     return NextResponse.json({
@@ -206,6 +219,7 @@ export async function POST(request) {
         ...bill,
         bill_no_formatted: formatBillNo(bill.bill_no),
         items: itemsPayload,
+        payments: savedPayments,
       },
     });
   } catch (err) {

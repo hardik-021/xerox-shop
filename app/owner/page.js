@@ -9,6 +9,8 @@ import { requireOwner } from "../../lib/auth.js";
 import { getLocaleFromCookies, getTranslations } from "../../lib/i18n.js";
 import OwnerDashboardClient from "../../components/owner/OwnerDashboardClient.js";
 
+export const dynamic = "force-dynamic";
+
 export default async function OwnerDashboardPage() {
   const cookieStore = await cookies();
   const locale = getLocaleFromCookies(cookieStore);

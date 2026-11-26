@@ -10,7 +10,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import OrderStatusClient from "../../../../components/OrderStatusClient.js";
 import { getLocaleFromCookies, getTranslations } from "../../../../lib/i18n.js";
-import { createSupabaseServer } from "../../../../lib/supabase-server.js";
+import { createSupabaseServer, hasSupabaseConfig } from "../../../../lib/supabase-server.js";
 
 export default async function OrderStatusPage({ params }) {
   const { token } = await params;
@@ -20,7 +20,7 @@ export default async function OrderStatusPage({ params }) {
 
   let order = null;
 
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+  if (hasSupabaseConfig()) {
     const supabase = createSupabaseServer(cookieStore);
     const { data } = await supabase
       .from("orders")

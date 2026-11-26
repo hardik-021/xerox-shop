@@ -33,8 +33,16 @@ export default function OwnerDashboardClient({
   const [activeMobileTab, setActiveMobileTab] = useState("online"); // 'online' | 'cash'
   const [serviceFilter, setServiceFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [fetchError, setFetchError] = useState("");
 
-  const lastFetchRef = useRef(new Date().toISOString());
+  const ordersRef = useRef(orders);
+  const isMutedRef = useRef(isMuted);
+  useEffect(() => {
+    ordersRef.current = orders;
+  }, [orders]);
+  useEffect(() => {
+    isMutedRef.current = isMuted;
+  }, [isMuted]);
 
   // Counters
   const waitingCount = countWaitingOrders(orders);
@@ -124,35 +132,42 @@ export default function OwnerDashboardClient({
     return () => cancel();
   }, [todayEarnings]);
 
-  // 8-second Polling Loop while tab is visible
+  // 8-second Polling Loop while tab is visible (also fetches immediately on mount)
   useEffect(() => {
     let timer = null;
     let isMounted = true;
 
     async function poll() {
-      if (document.hidden) return;
+      if (!isMounted) return;
+      if (document.hidden) {
+        timer = setTimeout(poll, 8000);
+        return;
+      }
 
       try {
-        const res = await fetch(`/api/owner/orders?since=${lastFetchRef.current}`);
-        if (!res.ok) return;
+        const res = await fetch("/api/owner/orders", { cache: "no-store" });
+        if (!res.ok) {
+          if (isMounted) setFetchError(`Orders sync error (${res.status})`);
+          return;
+        }
 
         const data = await res.json();
         if (!isMounted) return;
+        setFetchError("");
 
-        lastFetchRef.current = data.timestamp || new Date().toISOString();
-
-        if (Array.isArray(data.orders) && data.orders.length > 0) {
-          // Identify brand new orders
-          const existingIds = new Set(orders.map((o) => o.id));
-          const newlyArrived = data.orders.filter((o) => !existingIds.has(o.id));
+        if (Array.isArray(data.orders)) {
+          const prevList = ordersRef.current;
+          const existingIds = new Set(prevList.map((o) => o.id));
+          const newlyArrived =
+            prevList.length > 0
+              ? data.orders.filter((o) => !existingIds.has(o.id))
+              : [];
 
           if (newlyArrived.length > 0) {
-            // Play chime if not muted
-            if (!isMuted) {
+            if (!isMutedRef.current) {
               playChime();
             }
 
-            // Highlight new orders with yellow fade
             const newIds = new Set(newlyArrived.map((o) => o.id));
             setNewOrderIds(newIds);
             setTimeout(() => {
@@ -160,19 +175,10 @@ export default function OwnerDashboardClient({
             }, 2000);
           }
 
-          // Merge or update orders in state
-          setOrders((prev) => {
-            const map = new Map(prev.map((o) => [o.id, o]));
-            data.orders.forEach((updated) => {
-              map.set(updated.id, updated);
-            });
-            return Array.from(map.values()).sort(
-              (a, b) => new Date(b.created_at) - new Date(a.created_at)
-            );
-          });
+          setOrders(data.orders);
         }
       } catch {
-        // Network error ignored during background poll
+        if (isMounted) setFetchError("Network error while loading orders.");
       } finally {
         if (isMounted) {
           timer = setTimeout(poll, 8000);
@@ -180,10 +186,12 @@ export default function OwnerDashboardClient({
       }
     }
 
-    timer = setTimeout(poll, 8000);
+    // Immediate sync on mount so orders never stay stale or empty
+    poll();
 
     const handleVisibility = () => {
       if (!document.hidden) {
+        if (timer) clearTimeout(timer);
         poll();
       }
     };
@@ -195,7 +203,7 @@ export default function OwnerDashboardClient({
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [orders, isMuted]);
+  }, []);
 
   // Status Change Handler
   async function handleStatusChange(orderId, newStatus) {
@@ -254,6 +262,22 @@ export default function OwnerDashboardClient({
 
   return (
     <div>
+      {fetchError && (
+        <div
+          role="alert"
+          style={{
+            backgroundColor: "var(--color-riso-pink)",
+            color: "#000",
+            border: "2px solid var(--color-toner)",
+            padding: "10px 14px",
+            marginBottom: "16px",
+            fontWeight: 700,
+            fontSize: "0.875rem",
+          }}
+        >
+          ⚠ {fetchError}
+        </div>
+      )}
       {/* ── Top Summary Header Cards (Design.md) ── */}
       <div
         style={{

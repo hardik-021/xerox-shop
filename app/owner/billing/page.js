@@ -12,6 +12,8 @@ import { createSupabaseServer } from "../../../lib/supabase-server.js";
 import { DEFAULT_PRODUCTS } from "../../../lib/billing.js";
 import BillingDeskForm from "../../../components/owner/BillingDeskForm.js";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Billing Desk — ચામુંડા કોમ્પ્યુટર",
 };
