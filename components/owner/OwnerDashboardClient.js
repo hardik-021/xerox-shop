@@ -147,7 +147,12 @@ export default function OwnerDashboardClient({
       try {
         const res = await fetch("/api/owner/orders", { cache: "no-store" });
         if (!res.ok) {
-          if (isMounted) setFetchError(`Orders sync error (${res.status})`);
+          const errData = await res.json().catch(() => null);
+          if (isMounted) {
+            setFetchError(
+              `Orders sync error (${res.status}): ${errData?.error || res.statusText || "Request failed"}`
+            );
+          }
           return;
         }
 

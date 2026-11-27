@@ -6,7 +6,7 @@
  */
 import { NextResponse } from "next/server";
 import { requireOwner } from "../../../../lib/auth.js";
-import { hasSupabaseConfig } from "../../../../lib/supabase-server.js";
+import { getMissingSupabaseVars } from "../../../../lib/supabase-server.js";
 import {
   calcBillTotals,
   calcLineAmount,
@@ -18,6 +18,18 @@ import {
 
 export async function GET(request) {
   try {
+    const missing = getMissingSupabaseVars();
+    if (missing.length > 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Supabase is not configured on this server. Missing: ${missing.join(", ")}`,
+          missing,
+        },
+        { status: 500 }
+      );
+    }
+
     const { supabase } = await requireOwner();
     const { searchParams } = new URL(request.url);
     const limit = Math.min(parseInt(searchParams.get("limit") || "100", 10), 200);
@@ -53,18 +65,22 @@ export async function GET(request) {
     if (err?.redirectTo) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.json({ error: "Failed to fetch bills" }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: err?.message || "Failed to fetch bills" },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request) {
   try {
-    if (!hasSupabaseConfig()) {
+    const missing = getMissingSupabaseVars();
+    if (missing.length > 0) {
       return NextResponse.json(
         {
           ok: false,
-          error:
-            "Supabase is not configured on this server. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in Cloudflare Settings -> Variables and Secrets.",
+          error: `Supabase is not configured on this server. Missing: ${missing.join(", ")}`,
+          missing,
         },
         { status: 500 }
       );

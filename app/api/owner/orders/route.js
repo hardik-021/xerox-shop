@@ -8,9 +8,22 @@
  */
 import { NextResponse } from "next/server";
 import { requireOwner } from "../../../../lib/auth.js";
+import { getMissingSupabaseVars } from "../../../../lib/supabase-server.js";
 
 export async function GET(request) {
   try {
+    const missing = getMissingSupabaseVars();
+    if (missing.length > 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Supabase is not configured on this server. Missing: ${missing.join(", ")}`,
+          missing,
+        },
+        { status: 500 }
+      );
+    }
+
     const { supabase } = await requireOwner();
     const { searchParams } = new URL(request.url);
     const since = searchParams.get("since");
@@ -43,7 +56,17 @@ export async function GET(request) {
     const { data: orders, error } = await query;
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("[owner/orders] Supabase query error:", error.message);
+      return NextResponse.json(
+        {
+          ok: false,
+          error: error.message,
+          code: error.code || null,
+          details: error.details || null,
+          hint: error.hint || null,
+        },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
@@ -55,6 +78,8 @@ export async function GET(request) {
     if (err?.redirectTo) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.json({ error: "Failed to fetch orders" }, { status: 500 });
+    const errMsg = err?.message || String(err) || "Unknown error fetching orders";
+    console.error("[owner/orders] Unexpected error:", errMsg);
+    return NextResponse.json({ ok: false, error: errMsg }, { status: 500 });
   }
 }
